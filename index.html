@@ -410,13 +410,45 @@ async function save(data,r){
  const n=rows.reduce((m,x)=>Math.max(m,x.n),0)+1,P=MODS[mod].p,ref=db.collection(P+b).doc();
  await ref.set({n,d:data});const row={id:ref.id,p:P,b,n,d:data};index(row);rows.unshift(row);
 }
+// Đọc mô tả lỗi dán từ CRM để lấy tên gian hàng, số điện thoại, ngành
+const NGANH=[["booking",/khach san|hotel|homestay|nha nghi|nha tro|villa|resort|camping|glamping/],
+ ["salon",/tham my|salon|\bnail|\bmi\b|phong kham|\bspa\b|massage|\bgym\b|yoga|pilates/],
+ ["fnb",/quan an|an uong|cafe|ca phe|coffee|tra sua|karaoke|bida|\bbar\b|\bpub\b|\bclub\b|cang tin|tram dung|nha hang/],
+ ["retail",/tap hoa|sieu thi|dien tu|dien may|nong san|thuc pham|\bxe\b|may moc|noi that|gia dung|\bsach\b|van phong pham|thoi trang|vat lieu|nha thuoc|my pham|\bme\b.*\bbe\b|\bhoa\b|qua tang|\bkhac\b|ban le|ban buon/]];
+function readDesc(text){
+ const lines=String(text||"").normalize("NFC").split("\n").map(x=>x.trim()).filter(Boolean),out={shop:"",phone:"",nganh:""};
+ const nums=s=>s.match(/(?<!\d)0\d{8,10}(?!\d)/g)||[],pick=a=>[...a].reverse().find(x=>/^0[35789]\d{8}$/.test(x))||a[0]||"";
+ // dòng "tengianhang - 09xxxxxxxx [- số khác]"
+ for(const l of lines){const m=l.match(/^([a-z0-9._]*[a-z][a-z0-9._]*)\s*[-–]\s*(0\d{8,10}(?:\s*[-–,\/]\s*0\d{8,10})*)$/i);if(m){out.shop=m[1];out.phone=pick(nums(m[2]));break}}
+ const norms=lines.map(norm),at=norms.findIndex(l=>/^nganh hang\b/.test(l));
+ if(!out.shop){const l=lines.find((x,i)=>/^ten gian hang\b/.test(norms[i]));if(l)out.shop=l.replace(/^.*?h[àa]ng\s*:?\s*/i,"").split(/\s/)[0]}
+ // không có nhãn: dòng một từ ngay trên "Ngành hàng"
+ for(let i=at-1;!out.shop&&i>=0&&i>=at-3;i--)if(/^[a-z0-9._]*[a-z][a-z0-9._]*$/i.test(lines[i]))out.shop=lines[i];
+ if(!out.phone){const a=lines.filter((x,i)=>!/ma so thue|\bmst\b|retailer|\bid\b|mat khau|https?:/.test(norms[i])).flatMap(x=>x.match(/(?<![\w.\/-])0\d{9}(?![\w-])/g)||[]);out.phone=pick(a)}
+ if(at>=0){const v=norms[at].replace(/^nganh hang\s*:?/,"");out.nganh=NGANH.find(x=>x[1].test(v))?.[0]||""}
+ return out;
+}
 function form(r){
  const data=structuredClone(r?r.d:{}),box=el("details",{open:true},el("summary",{textContent:EN?(r?"Edit #"+r.n+" · ":"Add ")+NOUN_EN[mod]:(r?"Sửa #"+r.n+" · ":"Thêm ")+MODS[mod].noun})),g=split(),st={busy:0,self:r?.id};
+ const labs={};
  for(const f of fields){
   if(f.hide)continue;
-  place(g,f,field(f,data,st));
+  place(g,f,labs[f.k]=field(f,data,st));
  }
  tidy(g);
+ const desc=mod==="loi"&&labs.desc?.querySelector("textarea"),auto={};
+ if(desc){const note=el("div",{className:"m dich-khong"});desc.after(note);
+  desc.addEventListener("input",()=>{const got=readDesc(desc.value),done=[];
+   for(const k of ["shop","phone","nganh"]){
+    const inp=labs[k]?.querySelector("textarea,input,select");if(!inp)continue;
+    const v=k==="nganh"?grp("nganh").find(t=>norm(t.name)===got.nganh)?.id||"":got[k],cur=data[k]||"";
+    // chỉ điền ô đang trống hoặc ô do chính phần này điền trước đó
+    if(cur&&cur!==auto[k])continue;
+    if(cur!==v){inp.value=v;data[k]=v;auto[k]=v;inp.dispatchEvent(new Event("input",{bubbles:true}))}
+    if(v)done.push((EN?{shop:"store",phone:"phone",nganh:"industry"}:{shop:"gian hàng",phone:"SĐT",nganh:"ngành"})[k]+": "+(k==="nganh"?inp.selectedOptions[0].textContent:v));
+   }
+   note.textContent=done.length?(EN?"Auto-filled ":"Đã tự điền ")+done.join(" · "):"";
+  })}
  const ok=el("button",{className:"p",textContent:EN?"Save "+NOUN_EN[mod]:"Lưu "+MODS[mod].noun,onclick:async()=>{if(st.busy)return say("Đợi tải file xong rồi lưu.");ok.disabled=true;
   try{await save(data,r);$("#panel").replaceChildren();draw();say("Đã lưu")}catch(e){ok.disabled=false;say("Không lưu được: "+e.code)}}});
  box.addEventListener("input",()=>box.querySelectorAll(".oppa").forEach(a=>a.textContent=a._t()));

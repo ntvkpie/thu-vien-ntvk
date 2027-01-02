@@ -54,6 +54,8 @@ summary.h::before{content:"▸";display:inline-block;width:18px}.sec[open]>summa
 .sec .f.fix{background:var(--accent);color:#fff;border-radius:10px;font-size:15px}.sec .f.fix>.m{color:#fff}.sec .f.fix textarea{background:#fff;color:#12284c}
 /* dòng nhắc dưới ô nhập: không xếp chồng vào cột nhãn */
 .panel .pickf{white-space:nowrap}
+.wrap .who{grid-template-columns:minmax(190px,1fr) minmax(0,1fr) minmax(0,2fr)}.wrap .who .f[data-k^="pic"]{padding-left:8px;background:none}
+@media(max-width:900px){.wrap .who{grid-template-columns:1fr}}.wrap .who .f[data-k^="pic"]>.m{float:none;display:block;width:auto;margin:0 0 4px;padding:0;text-align:left}
 .sec .f>div.m{float:none;width:auto;margin:4px 0 0;padding:0;text-align:left;text-transform:none;font-weight:400}
 .sec .f.got{background:#e8eefa;box-shadow:inset 0 0 0 2px var(--accent)}.sec .f.got>.m::before{content:"✓ "}
 .row{display:flex;gap:8px;align-items:center}.row b,.row .tag{flex:none;margin:0}.row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row button,.row .btn{flex:none}
@@ -727,14 +729,19 @@ $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.pre
 // tách nội dung chuỗi chat: tin nhắn gốc, người gửi (người xử lí), người phản hồi đầu tiên (confirm PTSP)
 function parseChat(raw){
  const lines=String(raw||"").normalize("NFC").split("\n").map(x=>x.trim());
+ // bỏ chữ của ô soạn tin nằm cuối khung chat
+ const cut=lines.findIndex(x=>/^(các công cụ của google workspace|lên lịch gửi|gửi tin nhắn|google workspace tools|schedule send|send message)$/i.test(x));
+ if(cut>=0)lines.length=cut;
+ // tên người: "Họ Tên - Bộ phận", mỗi chữ trong họ tên viết hoa (để câu chat ngắn không bị nhận nhầm là tên)
+ const person=x=>{const w=x.split(" - ")[0].split(/\s+/);return !/\d/.test(w.join(""))&&w.length<=7&&w.every(t=>/^[\p{Lu}(]/u.test(t))&&(w.length>1||/ - /.test(x)||/^bot$/i.test(x))};
  const TIME=String.raw`(?:\d{1,2}:\d{2}(?:\s*(?:SA|CH|AM|PM))?|\d+\s*(?:giây|phút|giờ|ngày|tuần|mins?|hours?|days?)(?:\s*(?:trước|ago))?|vừa xong|bây giờ|now|hôm qua|yesterday|(?:hôm qua|hôm nay|yesterday|today|thứ [^,]{2,8}|chủ nhật|th \d|\d{1,2} thg \d{1,2})[, ].*\d{1,2}:\d{2}.*|\d{1,2} thg \d{1,2}(?:,? \d{4})?)`;
  const END=/^(,\s*)?\d+ (tin nhắn )?(trả lời|replies|reply)|^bày tỏ cảm xúc|^thêm (biểu tượng )?cảm xúc|^add reaction|câu trả lời cuối cùng|^chưa đọc$|^trả lời$|^, /i;
  const time=new RegExp("^"+TIME+"$","i"),inline=new RegExp("^(.{2,80}?),\\s*"+TIME+"$","i"),isName=x=>x.length>1&&x.length<=90&&!END.test(x)&&!/cảm xúc|^câu trả lời/i.test(x)&&/^\p{L}/u.test(x)&&!/https?:|[:?!]/.test(x);
  const heads=[];
  for(let i=0;i<lines.length;i++){
   const one=lines[i].match(inline);
-  if(one&&isName(one[1])&&/\s/.test(one[1])){heads.push({name:one[1],at:i,from:i+1});continue}
-  if(!isName(lines[i])||time.test(lines[i]))continue;
+  if(one&&isName(one[1])&&person(one[1])){heads.push({name:one[1],at:i,from:i+1});continue}
+  if(!isName(lines[i])||!person(lines[i])||time.test(lines[i]))continue;
   let j=i+1,bot=false;while(j<i+5&&/^(,||ứng dụng|app)$/i.test(lines[j]||"")&&j<lines.length){bot||=/^(ứng dụng|app)$/i.test(lines[j]);j++}
   if(time.test(lines[j]||"")){heads.push({name:lines[i],at:i,from:j+1,bot});i=j}
  }

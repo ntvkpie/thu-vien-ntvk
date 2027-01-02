@@ -52,6 +52,8 @@ summary.h::before{content:"▸";display:inline-block;width:18px}.sec[open]>summa
 .panel .sec.pin{border:0;background:none}.panel .sec.pin:empty{display:none}
 .sec>div:empty,.sec:has(>div:empty){display:none}
 .sec .f.fix{background:var(--accent);color:#fff;border-radius:10px;font-size:15px}.sec .f.fix>.m{color:#fff}.sec .f.fix textarea{background:#fff;color:#12284c}
+/* dòng nhắc dưới ô nhập: không xếp chồng vào cột nhãn */
+.sec .f>div.m{float:none;width:auto;margin:4px 0 0;padding:0;text-align:left;text-transform:none;font-weight:400}
 .sec .f.got{background:#e8eefa;box-shadow:inset 0 0 0 2px var(--accent)}.sec .f.got>.m::before{content:"✓ "}
 .row{display:flex;gap:8px;align-items:center}.row b,.row .tag{flex:none;margin:0}.row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row button,.row .btn{flex:none}
 summary.row{flex-wrap:wrap}summary.row .t{flex:1 1 200px}
@@ -721,6 +723,29 @@ let pending=0;const later=()=>{pending||=requestAnimationFrame(()=>{pending=0;re
 new MutationObserver(later).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
 $("#q").addEventListener("input",later);
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();jump(e.shiftKey?-1:1)}});
+// tách nội dung chuỗi chat: tin nhắn gốc, người gửi (người xử lí), người phản hồi đầu tiên (confirm PTSP)
+function parseChat(raw){
+ const lines=String(raw||"").normalize("NFC").split("\n").map(x=>x.trim());
+ const TIME=String.raw`(?:\d{1,2}:\d{2}(?:\s*(?:SA|CH|AM|PM))?|\d+\s*(?:giây|phút|giờ|ngày|tuần|mins?|hours?|days?)(?:\s*(?:trước|ago))?|vừa xong|bây giờ|now|hôm qua|yesterday|(?:hôm qua|hôm nay|yesterday|today|thứ [^,]{2,8}|chủ nhật|th \d|\d{1,2} thg \d{1,2})[, ].*\d{1,2}:\d{2}.*|\d{1,2} thg \d{1,2}(?:,? \d{4})?)`;
+ const END=/^(,\s*)?\d+ (tin nhắn )?(trả lời|replies|reply)|^bày tỏ cảm xúc|^thêm (biểu tượng )?cảm xúc|^add reaction|câu trả lời cuối cùng|^chưa đọc$|^trả lời$|^, /i;
+ const time=new RegExp("^"+TIME+"$","i"),inline=new RegExp("^(.{2,80}?),\\s*"+TIME+"$","i"),isName=x=>x.length>1&&x.length<=90&&!END.test(x)&&!/cảm xúc|^câu trả lời/i.test(x)&&/^\p{L}/u.test(x)&&!/https?:|[:?!]/.test(x);
+ const heads=[];
+ for(let i=0;i<lines.length;i++){
+  const one=lines[i].match(inline);
+  if(one&&isName(one[1])&&/\s/.test(one[1])){heads.push({name:one[1],at:i,from:i+1});continue}
+  if(!isName(lines[i])||time.test(lines[i]))continue;
+  let j=i+1,bot=false;while(j<i+5&&/^(,||ứng dụng|app)$/i.test(lines[j]||"")&&j<lines.length){bot||=/^(ứng dụng|app)$/i.test(lines[j]);j++}
+  if(time.test(lines[j]||"")){heads.push({name:lines[i],at:i,from:j+1,bot});i=j}
+ }
+ const EDGE=/^(,|\d{1,2}|đã chỉnh sửa|edited|[\p{Extended_Pictographic}\u200d\ufe0f ]+|)$/iu;
+ const body=(from,to)=>{const a=[];for(let i=from;i<to&&!END.test(lines[i]);i++)a.push(lines[i]);
+  while(a.length&&EDGE.test(a.at(-1)))a.pop();while(a.length&&/^(,|đã chỉnh sửa|edited|)$/i.test(a[0]))a.shift();
+  return a.join("\n").replace(/\n{3,}/g,"\n\n")};
+ const people=heads.filter(h=>!h.bot),first=people[0];
+ const desc=first?body(first.from,heads[heads.indexOf(first)+1]?.at??lines.length):lines.filter(x=>!END.test(x)&&!chatLinks(x).length&&x!==",").join("\n").replace(/\n{3,}/g,"\n\n").trim();
+ return{desc,handler:first?.name||"",confirm:people.slice(1).find(h=>norm(h.name)!==norm(first.name))?.name||"",
+  jira:jiraCodes(raw).join(", "),chat:chatLinks(raw),missing:/\d+ (tin nhắn )?(trả lời|replies)/i.test(raw)&&people.length<2};
+}
 // mở sẵn form thêm ca lỗi với nội dung lấy từ Google Chat
 function fromChat(){
  let text="";try{text=sessionStorage.getItem("tv_them")||"";sessionStorage.removeItem("tv_them")}catch(e){}
@@ -728,8 +753,17 @@ function fromChat(){
  mark($("#add"));form();
  const desc=$('#panel [data-k="desc"] textarea');
  if(!desc)return toast("Không tìm thấy ô Mô tả lỗi (kiểm tra mục Trường & nhãn).");
- desc.value=text;desc.dispatchEvent(new Event("input",{bubbles:true}));fitAll($("#panel"));
- const links=chatLinks(text),same=rows.find(r=>links.some(u=>[].concat(r.d.key||[]).includes(u)||String(r.d.desc||"").includes(u)));
+ const got=parseChat(text);
+ desc.value=got.desc;desc.dispatchEvent(new Event("input",{bubbles:true}));
+ const set=(f,v)=>{const inp=f&&$('#panel [data-k="'+f.k+'"]')?.querySelector("textarea,input:not([type=file])");if(!inp||!v)return;inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}))};
+ set(fields.find(f=>/người xử/i.test(f.l)),got.handler);
+ set(fields.find(f=>f.k==="who0"),got.confirm);
+ set(fields.find(f=>/jira/i.test(f.l)),got.jira);
+ const key=$('#panel [data-k="key"] input');
+ if(key)for(const u of got.chat){key.value=u;key.dispatchEvent(new Event("change"))}
+ fitAll($("#panel"));
+ if(got.missing)toast("Chưa lấy được phản hồi: hãy mở chuỗi trả lời bên phải rồi thêm lại.");
+ const links=got.chat,same=rows.find(r=>links.some(u=>[].concat(r.d.key||[]).includes(u)||String(r.d.desc||"").includes(u)));
  if(same)toast("Lưu ý: chuỗi chat này có thể đã được thêm ở ca #"+same.n);
 }
 (async()=>{

@@ -1,4 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8">
+<script>/* nội dung do extension gửi sang: giữ lại trước khi có thể bị chuyển qua trang đăng nhập */
+if(location.hash.startsWith("#them=")){try{sessionStorage.setItem("tv_them",decodeURIComponent(location.hash.slice(6)))}catch(e){}history.replaceState(null,"",location.pathname+location.search)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thư Viện Tra Cứu HDDT</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2314325c'/%3E%3Ctext x='25' y='30' font-size='22' font-weight='bold' font-family='sans-serif' fill='white' text-anchor='middle'%3ENT%3C/text%3E%3Ctext x='39' y='52' font-size='22' font-weight='bold' font-family='sans-serif' fill='white' text-anchor='middle'%3EVK%3C/text%3E%3Ctext x='48' y='25' font-size='16' fill='%23ff6b8f' text-anchor='middle'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="Thư viện ca lỗi phần mềm: ghi nguyên nhân, cách khắc phục, ticket và ảnh xác nhận, rồi tìm nhanh. Tương tự một CRM tra cứu lỗi.">
@@ -78,6 +80,7 @@ body.finding .card{scroll-margin-top:58px}
 #xpop .bt{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}#xpop button,#xpop a.b{font:inherit;font-size:14px;border:1px solid var(--border);border-radius:99px;background:#fff;color:inherit;padding:7px 22px;cursor:pointer;text-decoration:none}#xpop button.ok{background:#0b6cf0;border-color:#0b6cf0;color:#fff}
 .modtabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.panel .modtabs button:not(.btn){padding:8px 18px;font-weight:700}.panel .modtabs button.on:not(.btn){background:#0b6cf0;border-color:#0b6cf0;color:#fff}
 .modnow{margin:0 0 10px;padding:9px 14px;border-radius:12px;background:#e8f1ff;border-left:5px solid #0b6cf0;font-weight:400}.shared{margin:2px 0 6px;font-size:12px;color:#a15c00}
+.panel .chathint{text-transform:none;font-size:13px}
 mark.cur{background:#ff9632;color:#111;outline:2px solid #d00000;border-radius:2px}
 #sortbox{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#sortbox select{width:130px!important;margin:0}
 .fl .tg{display:block;font-size:12px;font-weight:700}.fl .tg button{display:block;width:165px;text-align:left;margin:0}
@@ -299,7 +302,7 @@ function draw(){
 }
 const tidy=g=>[g.a,g.b].forEach(body=>{let left=null;[...body.children].forEach(n=>{if(n.classList.contains("full")){left?.classList.add("full");left=null}else left=left?null:n});left?.classList.add("full")});
 function field(f,data,st){
-  const lab=el("label",{},el("span",{className:"m",textContent:f.l}));
+  const lab=el("label",{},el("span",{className:"m",textContent:f.l}));lab.dataset.k=f.k;
   if(f.t==="image"||f.t==="file"){
    const names=el("div",{className:"chips"}),show=()=>{lab.classList.toggle("got",/^pic\d/.test(f.k)&&!!data[f.k]?.length);names.replaceChildren(...(data[f.k]||[]).map((a,i)=>el("div",{className:"row chip",onclick:e=>e.preventDefault()},f.t==="image"&&a.id?thumb(a):el("span",{className:"t",textContent:a.name}),
      a.url?opener(()=>a.url):f.t==="image"?el("button",{type:"button",className:"op",textContent:"Mở",onclick:()=>zoom("/_blob/"+a.id)}):null,
@@ -320,7 +323,7 @@ function field(f,data,st){
    data[f.k]=[].concat(data[f.k]||[]);const chips=el("div"),inp=el("input",{placeholder:f.k==="tk"?"Dán link hoặc số TK rồi Enter":["link","chat"].includes(f.k)?"Dán link rồi Enter (thêm được nhiều)":"Gõ từ khóa rồi Enter"});
    const show=()=>chips.replaceChildren(...data[f.k].map((k,i)=>el("button",{type:"button",textContent:k+" ✕",onclick:e=>{e.preventDefault();data[f.k].splice(i,1);show()}})));
    const add=()=>{const k=inp.value.trim();if(k&&!data[f.k].includes(k))data[f.k].push(k);inp.value="";show()};
-   inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}};inp.onchange=add;show();lab.append(inp,chips);
+   inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}};inp.onchange=add;show();lab.append(inp,chips);lab._show=show;
   }else if(f.t==="opp"){
    const inp=el("input",{type:"url",placeholder:"Dán link Opp rồi Enter"}),out=el("div");
    const show=()=>{const u=data[f.k];inp.hidden=!!u;if(!u)return out.replaceChildren();const a=shopLink(u,data.shop);a.classList.add("oppa");a._t=()=>data.shop||u;
@@ -346,7 +349,8 @@ function field(f,data,st){
   }else{
    const area=f.t==="long"||f.t==="text",inp=el(area?"textarea":"input");if(area)inp.rows=f.t==="long"&&f.k!=="fix"?2:1;else inp.type=f.t==="check"?"checkbox":f.t==="date"?"date":f.t==="link"?"url":"text";
    if(f.t==="check"){inp.checked=!!data[f.k];inp.onchange=()=>data[f.k]=inp.checked;lab.append(inp)}
-   else{inp.value=data[f.k]||"";inp.oninput=()=>data[f.k]=inp.value.trim();lab.append(inp);if(f.t==="link")lab.append(opener(()=>inp.value.trim()));if(f.t==="date")vnDate(inp)}
+   else{inp.value=data[f.k]||"";inp.oninput=()=>data[f.k]=inp.value.trim();lab.append(inp);if(f.t==="link")lab.append(opener(()=>inp.value.trim()));
+    if(/jira/i.test(f.l))inp.addEventListener("input",()=>{if(!/atlassian\.net\//i.test(inp.value))return;const c=jiraCodes(inp.value);if(c.length){inp.value=c.join(", ");data[f.k]=inp.value}});if(f.t==="date")vnDate(inp)}
   }
  if(f.t!=="check"&&f.t!=="multi")lab.onclick=e=>{if(!e.target.closest("input,select,textarea,button,a,img"))e.preventDefault()};
  return lab;
@@ -472,6 +476,9 @@ const ANH_WEB=[
  /^(i\.)?snipboard\.io\/./,/^(i\.)?snag\.gy\/./,/^(take\.ms|monosnap\.(com|ai)\/(file|direct))\/?./,
  /^(iili\.io|freeimage\.host\/i)\/./,/^([a-z0-9-]+\.)?imgbox\.com\/./,/^(paste\.pics|pasteboard\.co|pbrd\.co|gcdnb\.pbrd\.co)\/./,
  /^(jmp\.sh|cln\.sh|awesomescreenshot\.com\/image)\/./,/^(cdn|media)\.discordapp\.(com|net)\/attachments\//];
+// mã Jira: "PST-27551" hoặc link .../browse/PST-27517
+function jiraCodes(text){return [...new Set((String(text||"").match(/(?<![A-Za-z0-9])PST-\d+|atlassian\.net\/browse\/[A-Z][A-Z0-9]*-\d+|[?&]selectedIssue=[A-Z][A-Z0-9]*-\d+/gi)||[]).map(x=>x.split(/[\/=]/).pop().toUpperCase()))]}
+function chatLinks(text){return [...new Set((String(text||"").match(/https:\/\/(?:chat\.google\.com|mail\.google\.com\/chat)\/[^\s<>"']+/gi)||[]).map(u=>u.replace(/[.,;:!)\]]+$/,"")))]}
 function imageLinks(text){
  const all=String(text||"").match(/https?:\/\/[^\s<>"'()\[\]{}]+/gi)||[];
  return [...new Set(all.map(u=>u.replace(/[.,;:!]+$/,"")).filter(u=>{let x;try{x=new URL(u)}catch(e){return false}
@@ -509,6 +516,20 @@ function form(r){
    for(const [u,a] of seen)if(!urls.includes(u)){const i=list.indexOf(a);if(i>=0)list.splice(i,1);seen.delete(u)}
    for(const u of urls)if(!seen.has(u)){let a=null;if(!list.some(x=>x.url===u))list.push(a={url:u,name:u.slice(0,60)});seen.set(u,a)}
    labs.img._show()})}
+ // dán mô tả thì mã Jira và link Google Chat cũng tự vào đúng ô
+ if(body){const jf=fields.find(f=>/jira/i.test(f.l)&&["text","long","link"].includes(f.t)&&!f.hide),ck=mod==="loi"?"key":"chat",seen=new Set(chatLinks(data.desc)),mine=new Set();
+  let autoJ="";const hint=el("div",{className:"m dich-khong chathint"});body.after(hint);
+  body.addEventListener("input",()=>{const text=body.value,inp=jf&&labs[jf.k]?.querySelector("textarea,input"),msg=[];
+   if(inp){const v=jiraCodes(text).join(", "),cur=data[jf.k]||"";
+    if(!cur||cur===autoJ){if(cur!==v){inp.value=v;data[jf.k]=v;inp.dispatchEvent(new Event("input",{bubbles:true}))}autoJ=v;if(v)msg.push("Jira: "+v)}}
+   const links=chatLinks(text);
+   if(labs[ck]?._show){const list=data[ck];
+    for(const u of [...mine])if(!links.includes(u)){const i=list.indexOf(u);if(i>=0)list.splice(i,1);mine.delete(u);seen.delete(u)}
+    for(const u of links)if(!seen.has(u)){seen.add(u);if(!list.includes(u)){list.push(u);mine.add(u)}}
+    labs[ck]._show();if(mine.size)msg.push(EN?"chat link saved":"đã lưu link chat")}
+   const only=links.length&&!links.reduce((t,u)=>t.replace(u,""),text).trim();
+   hint.textContent=only?(EN?"The page cannot read messages from a chat link. Copy the messages in Google Chat and paste them here too.":"⚠ Trang không đọc được nội dung từ link chat. Hãy bôi đen tin nhắn trong Google Chat, sao chép rồi dán thêm vào đây."):msg.length?(EN?"Also filled: ":"Đã điền thêm ")+msg.join(" · "):"";
+  })}
  const ok=el("button",{className:"p",textContent:EN?"Save "+NOUN_EN[mod]:"Lưu "+MODS[mod].noun,onclick:async()=>{if(st.busy)return say("Đợi tải file xong rồi lưu.");ok.disabled=true;
   try{await save(data,r);$("#panel").replaceChildren();draw();say("Đã lưu")}catch(e){ok.disabled=false;say("Không lưu được: "+e.code)}}});
  box.addEventListener("input",()=>box.querySelectorAll(".oppa").forEach(a=>a.textContent=a._t()));
@@ -700,6 +721,17 @@ let pending=0;const later=()=>{pending||=requestAnimationFrame(()=>{pending=0;re
 new MutationObserver(later).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
 $("#q").addEventListener("input",later);
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();jump(e.shiftKey?-1:1)}});
+// mở sẵn form thêm ca lỗi với nội dung lấy từ Google Chat
+function fromChat(){
+ let text="";try{text=sessionStorage.getItem("tv_them")||"";sessionStorage.removeItem("tv_them")}catch(e){}
+ if(!text)return;
+ mark($("#add"));form();
+ const desc=$('#panel [data-k="desc"] textarea');
+ if(!desc)return toast("Không tìm thấy ô Mô tả lỗi (kiểm tra mục Trường & nhãn).");
+ desc.value=text;desc.dispatchEvent(new Event("input",{bubbles:true}));fitAll($("#panel"));
+ const links=chatLinks(text),same=rows.find(r=>links.some(u=>[].concat(r.d.key||[]).includes(u)||String(r.d.desc||"").includes(u)));
+ if(same)toast("Lưu ý: chuỗi chat này có thể đã được thêm ở ca #"+same.n);
+}
 (async()=>{
  db=await window.claude?.use("db");if(!db)return say("Chưa kết nối được kho dữ liệu. Hãy đăng nhập và mở trang đã xuất bản.");
  assets=await window.claude.use("assets");downloads=await window.claude.use("downloads");
@@ -710,6 +742,6 @@ $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.pre
  FILTERS.forEach(id=>document.getElementById(id).onchange=()=>{shown=50;draw();snap($(".card"))});
  $("#nav").addEventListener("click",e=>{const b=e.target.closest("#home,#m-kho,#m-nd,#m-sc");if(b)setTimeout(()=>snap($(".card")),60)});
  document.querySelectorAll("#f-clear,.f-clear").forEach(b=>b.onclick=()=>{FILTERS.forEach(reset);shown=50;draw()});$("#cfg").onclick=config;$("#re").onclick=()=>load(true);
- load();
+ load().then(fromChat);
 })();
 </script></body></html>

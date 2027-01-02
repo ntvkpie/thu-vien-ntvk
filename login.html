@@ -33,6 +33,7 @@ sb.auth.getSession().then(r=>{if(r.data.session)location.replace("index.html")})
 window.fetch=async(u,o)=>{if(u!=="/api/login")return real(u,o);const b=JSON.parse(o.body),n=b.username.trim(),r=await sb.auth.signInWithPassword({email:n.includes("@")?n:n+"@ntvk.local",password:b.password});
  return new Response(JSON.stringify(r.error?{error:"Không đăng nhập được: "+r.error.message}:{ok:1}),{status:r.error?401:200})}})();</script>
 <script>try{localStorage.getItem("hddt_glass")??localStorage.setItem("hddt_glass","1");localStorage.getItem("mua")??localStorage.setItem("mua","off")}catch(e){}</script>
-<script src="hddt-login.js"></script>
+<script src="lib-en.js?v=2"></script>
+<script src="hddt-login.js?v=2"></script>
 </body>
 </html>

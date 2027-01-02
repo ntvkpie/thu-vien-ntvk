@@ -143,9 +143,9 @@ addEventListener("DOMContentLoaded",async()=>{
 });
 })();</script>
 <style>
-.sec .f[data-k="code"]{background:#fff3c4;box-shadow:inset 0 0 0 2px #e0a100}
-.sec .f[data-k="code"]>.m{font-size:13px}
-.sec .f[data-k="code"] textarea,.sec .f[data-k="code"]{font-weight:800;font-size:17px;text-transform:uppercase}
+.sec .f.main{background:#fff3c4;box-shadow:inset 0 0 0 2px #e0a100}
+.sec .f.main>.m{font-size:13px}
+.sec .f.main textarea,.sec .f.main{font-weight:800;font-size:17px;text-transform:uppercase}
 .rrow{border-bottom:1px solid var(--border)}.rhead{display:flex;gap:8px;align-items:center;padding:8px 10px}
 .rhead select{width:240px!important;font-weight:700}.radd{margin:8px 10px}
 </style></head><body><div class="app"><aside class="side"><div class="brand"><div class="badge">HĐ</div><div class="brand-text"><small>Thư Viện</small><b>Tra Cứu HDDT</b></div></div><div class="caption">Chọn mục</div><nav id="nav"><button type="button" class="nav-item" id="home" data-ic="loi" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg></span><span class="t">Trang chủ</span></button><button type="button" class="nav-item" id="add" data-ic="add" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></span><span class="t">Thêm ca lỗi</span></button><button type="button" class="nav-item" id="m-kho" data-ic="kho" data-desc="Tài liệu golive, email và file liên quan"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg></span><span class="t">Kho tài liệu</span></button><button type="button" class="nav-item" id="m-nd" data-ic="nd" data-desc="Nghị định, hiệu lực và sửa đổi"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M7 3h10l3 3v15H7zM17 3v4h3M10 10h7M10 14h7M4 7v14"/></svg></span><span class="t">Nghị định ban hành</span></button><button type="button" class="nav-item" id="m-sc" data-ic="sc" data-desc="Sự cố ảnh hưởng nhiều khách hàng"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg></span><span class="t">Sự cố lỗi chung</span></button><button type="button" class="nav-item" id="cfg" data-ic="cfg" data-desc="Quản lý trường và nhãn"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span><span class="t">Trường &amp; nhãn</span></button><button type="button" class="nav-item" id="exp" data-ic="exp" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></span><span class="t">Xuất file</span></button><button type="button" class="nav-item" id="res" data-ic="res" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg></span><span class="t">Nhập lại file đã xuất</span></button></nav><input type="file" id="js" accept=".json" hidden><div class="side-foot"><div class="userbox"><span class="who dich-khong" id="me"></span><button type="button" class="btn-out" id="logout">Đăng xuất</button></div><div class="themes-label">Màu giao diện</div><div class="themes" id="dots"></div></div></aside>
@@ -198,12 +198,18 @@ const isOk=f=>/^(ok|pic|who)\d$/.test(f.k),place=(g,f,node)=>{node.classList.add
  if(f.k==="fix"||f.k==="key"||(mod==="sc"&&f.k==="chat")){node.classList.add("full");return g.top.append(node)}(["tk","shop","opp","phone","code","date","desc","img",...(mod==="sc"?["name","fixdate","nganh","kat","src","doc"]:[])].includes(f.k)?g.a:g.b).append(node)},
 split=()=>{const g={},sec=t=>{const body=el("div",{className:"body"});return[el("details",{className:"sec",open:true},el("summary",{className:"h",textContent:t}),body),body]},[sa,a]=sec(mod==="loi"?"Khách hàng & vấn đề":mod==="sc"?"Sự cố & ảnh hưởng":"Thông tin "+MODS[mod].noun),[sb,b]=sec("Nguyên nhân & xử lý"),[sc,c]=sec("Xác nhận");c.className="";const top=el("div",{className:"sec pin"});return Object.assign(g,{a,b,c,top,wrap:el("div",{className:"wrap"},top,sa,sb,sc)})};
 // "Khách hàng & vấn đề": cột trái Mã lỗi..., cột phải GH, SĐT, Jira, Ngành thẳng hàng
-const pairUp=g=>{if(mod!=="loi")return;const all=[...g.a.children,...g.b.children],by=k=>all.find(n=>n.dataset.k===k);
- const jk=fields.find(f=>/jira/i.test(f.l)&&!f.hide)?.k,right=["shop","phone",jk,"nganh"].map(by).filter(Boolean);
- const full=[...g.a.children].filter(n=>["long","image","file"].includes(fields.find(f=>f.k===n.dataset.k)?.t));
- const left=[by("code"),...[...g.a.children].filter(n=>n.dataset.k!=="code"&&!right.includes(n)&&!full.includes(n))].filter(Boolean);
- const out=[];for(let i=0;i<Math.max(left.length,right.length);i++)for(const n of [left[i],right[i]]){n?.classList.remove("full");out.push(n||el("div"))}
- g.a.replaceChildren(...out,...full)};
+const pairUp=g=>{
+ const jk=fields.find(f=>/jira/i.test(f.l)&&!f.hide)?.k;
+ // [khóa chính, cột trái, cột phải]
+ const [main,L,R]={loi:["code",[],["shop","phone",jk,"nganh"]],sc:["code",["name","date","fixdate"],["nganh",jk,"src","kat"]],
+  kho:["name",["golive"],["tk","link","chat"]],nd:["code",["num","date"],["eff_from","eff_to","link"]]}[mod];
+ const all=[...g.a.children,...g.b.children],by=k=>all.find(n=>n.dataset.k===k),right=R.map(by).filter(Boolean),lead=[main,...L].map(by).filter(Boolean);
+ const wide=n=>["long","image","file","cmt","ref","keys"].includes(fields.find(f=>f.k===n.dataset.k)?.t);
+ const rest=[...g.a.children].filter(n=>!lead.includes(n)&&!right.includes(n));
+ const left=[...lead,...rest.filter(n=>!wide(n))],out=[];
+ for(let i=0;i<Math.max(left.length,right.length);i++)for(const n of [left[i],right[i]]){n?.classList.remove("full");out.push(n||el("div"))}
+ by(main)?.classList.add("main");
+ g.a.replaceChildren(...out,...rest.filter(wide))};
 // "Xác nhận": mỗi bộ phận một dòng, chọn từ danh sách
 const roleName=i=>ROLES[i]==="Dev"?"DEV":ROLES[i];
 function roleRows(g,data,editable){
@@ -472,7 +478,7 @@ function card(r){
  const d=el("details",{},el("summary",{className:mod==="loi"?"row loi":mod==="sc"?"row sc":"row"},arr,...(mod==="loi"?columns(r):mod==="sc"?scColumns(r):[el("b",{textContent:"#"+r.n+" "+(r.d[M.title]||"")}),el("span",{className:"t",textContent:r.d[M.desc]||""})]),act));
  d.ontoggle=()=>{if(!d.open)return;snap(d);if(d.dataset.x)return;d.dataset.x=1;const g=split();d.append(g.wrap);
   for(const f of fields){if(!f.hide){const v=viewBox(r,f,d);v.dataset.k=f.k;place(g,f,v)}}
-  tidy(g);pairUp(g);roleRows(g,r.d,false);hl(g.wrap);
+  pairUp(g);tidy(g);roleRows(g,r.d,false);hl(g.wrap);
  };
  d.dataset.id=r.id;
  if(mod==="nd"&&r.d.amend?.length)d.querySelector("summary").append(el("div",{className:"hits snip"},"Bổ sung/sửa đổi từ: ",...r.d.amend.flatMap(a=>[refLink(a),"  "])));
@@ -537,7 +543,7 @@ function form(r){
   if(f.hide)continue;
   place(g,f,labs[f.k]=field(f,data,st));
  }
- tidy(g);pairUp(g);
+ pairUp(g);tidy(g);
  const desc=mod==="loi"&&labs.desc?.querySelector("textarea"),auto={};
  if(desc){const note=el("div",{className:"m dich-khong"});desc.after(note);
   desc.addEventListener("input",()=>{const got=readDesc(desc.value),done=[];

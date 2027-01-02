@@ -73,6 +73,9 @@ summary.row.sc,.colhead.sc{grid-template-columns:28px 40px 100px minmax(160px,2f
 @media(max-width:1500px){summary.row.loi,summary.row.sc{display:flex;flex-wrap:wrap}.colhead{display:none!important}summary.row.loi .col{max-width:220px}.act{margin-left:auto}}
 @media(max-width:1000px){.sec .body,.wrap .who{grid-template-columns:1fr}}
 .fl .kat{display:flex;gap:10px;align-items:center}
+#list>details,#panel>details,#panel,.card{scroll-margin-top:8px}
+.content{min-height:100vh}
+body:has(#list>details[open],#panel>details) .content{padding-bottom:calc(100vh - 110px)}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>window.SERVER=1;(()=>{
@@ -123,6 +126,7 @@ addEventListener("DOMContentLoaded",async()=>{
 <script src="lib-en.js?v=2"></script>
 <script src="hddt-login.js?v=2"></script>
 <script>
+const snap=n=>requestAnimationFrame(()=>requestAnimationFrame(()=>n&&n.scrollIntoView({behavior:"smooth",block:"start"})));
 const EN=window.__lang==="en",NOUN_EN={loi:"error case",kho:"document",nd:"decree",sc:"common incident"};
 const $=s=>document.querySelector(s),TYPES={text:"Text ngắn",long:"Text dài",date:"Ngày",image:"Hình ảnh",link:"Link",file:"File (Excel, PDF…)",check:"Check box"};
 const F=(k,l,t)=>({k,l,t});
@@ -151,7 +155,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelect
 const thumb=a=>el("img",{src:"/_blob/"+a.id,alt:a.name,title:"Bấm để phóng to",onclick:e=>{e.preventDefault();zoom(e.target.src)}});
 const isOk=f=>/^(ok|pic|who)\d$/.test(f.k),place=(g,f,node)=>{node.classList.add("f");if(mod!=="loi"&&mod!=="sc"){if(["long","image","file","keys","cmt","ref"].includes(f.t))node.classList.add("full");return g.a.append(node)}if(f.t==="cmt")node.classList.add("full");if(f.k==="fix")node.classList.add("fix");if(["long","image","file"].includes(f.t))node.classList.add("full");
  if(isOk(f)){const i=f.k.slice(-1);g[i]||=g.c.appendChild(el("div",{className:"who"}));return g[i].append(node)}
- if(f.k==="fix"||f.k==="key"){node.classList.add("full");return g.top.append(node)}(["tk","shop","opp","phone","code","date","desc","img",...(mod==="sc"?["name","fixdate","nganh","kat","src","doc"]:[])].includes(f.k)?g.a:g.b).append(node)},
+ if(f.k==="fix"||f.k==="key"||(mod==="sc"&&f.k==="chat")){node.classList.add("full");return g.top.append(node)}(["tk","shop","opp","phone","code","date","desc","img",...(mod==="sc"?["name","fixdate","nganh","kat","src","doc"]:[])].includes(f.k)?g.a:g.b).append(node)},
 split=()=>{const g={},sec=t=>{const body=el("div",{className:"body"});return[el("details",{className:"sec",open:true},el("summary",{className:"h",textContent:t}),body),body]},[sa,a]=sec(mod==="loi"?"Khách hàng & vấn đề":mod==="sc"?"Sự cố & ảnh hưởng":"Thông tin "+MODS[mod].noun),[sb,b]=sec("Nguyên nhân & xử lý"),[sc,c]=sec("Xác nhận");c.className="";const top=el("div",{className:"sec pin"});return Object.assign(g,{a,b,c,top,wrap:el("div",{className:"wrap"},top,sa,sb,sc)})};
 let db,assets,downloads,rows=[],shown=50,mod="loi",seq=0;
 const MODS={loi:{p:"c",meta:"meta/fields",noun:"ca lỗi",title:"code",desc:"desc"},
@@ -391,7 +395,7 @@ function card(r){
  const act=el("span",{className:"act"},tk?opener(()=>tk,"Mở TK"):null,chat?opener(()=>chat,"Mở chat"):null,el("button",{textContent:"Sửa",onclick:stop(()=>form(r))}),del);
  const arr=el("span",{className:"arr",textContent:"▶"});
  const d=el("details",{},el("summary",{className:mod==="loi"?"row loi":mod==="sc"?"row sc":"row"},arr,...(mod==="loi"?columns(r):mod==="sc"?scColumns(r):[el("b",{textContent:"#"+r.n+" "+(r.d[M.title]||"")}),el("span",{className:"t",textContent:r.d[M.desc]||""})]),act));
- d.ontoggle=()=>{if(!d.open||d.dataset.x)return;d.dataset.x=1;const g=split();d.append(g.wrap);
+ d.ontoggle=()=>{if(!d.open)return;snap(d);if(d.dataset.x)return;d.dataset.x=1;const g=split();d.append(g.wrap);
   for(const f of fields){if(!f.hide)place(g,f,viewBox(r,f,d))}
   tidy(g);hl(g.wrap);
  };
@@ -419,10 +423,11 @@ function form(r){
  const rm=r?el("button",{textContent:"Xóa",onclick:async()=>{if(rm.textContent==="Xóa"){rm.textContent="Bấm lần nữa để xóa";return}
   try{await db.doc(r.p+r.b+"/"+r.id).delete();delete cache[mod];rows=rows.filter(x=>x!==r);$("#panel").replaceChildren();draw();toast("Đã xóa")}catch(e){say("Không xóa được: "+e.code)}}}):null;
  box.append(el("div",{className:"lbar"},ok,rm,el("button",{textContent:"✕ Đóng",onclick:()=>goHome(mod!=="loi"?(($("#panel").replaceChildren(),draw()),true):undefined)})),g.wrap);
- $("#panel").replaceChildren(box);fitAll(box);box.scrollIntoView();
+ $("#panel").replaceChildren(box);fitAll(box);snap(box);
 }
 function config(note){
  const name=el("input",{placeholder:"Tên trường mới"}),type=el("select");for(const k in TYPES)if(k!=="tag"&&k!=="ref"&&k!=="opp"&&k!=="multi")type.append(el("option",{value:k,textContent:TYPES[k]}));
+ if(typeof note!=="string")snap($("#panel"));
  const msg=el("p",{textContent:typeof note==="string"?note:""});msg.style.color="var(--ac)";name.style.cssText="flex:1;min-width:200px;width:auto";
  const put=async(list,done)=>{try{await db.doc(MODS[mod].meta).set({list,v:2});fields=list;rows.forEach(index);config(done);draw()}catch(e){msg.textContent="Không lưu được trường ("+e.code+"). Cần quyền Editor."}};
  const addField=()=>{const t=name.value.trim();if(!t){msg.textContent="Hãy nhập tên trường mới trước, rồi bấm Thêm trường.";name.focus();return}
@@ -475,7 +480,7 @@ const mark=b=>{document.querySelectorAll("#nav>button").forEach(x=>x.classList.t
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("#nav>button");if(b&&["add","cfg"].includes(b.id))mark(b)});mark($("#home"));
 $("#home").onclick=goHome;
 addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();$("#q").focus()}});
-$("#q").oninput=()=>{shown=50;draw()};$("#more").onclick=()=>{shown+=50;draw()};
+$("#q").oninput=()=>{shown=50;draw();snap($(".card"))};$("#more").onclick=()=>{shown+=50;draw()};
 (async()=>{
  db=await window.claude?.use("db");if(!db)return say("Chưa kết nối được kho dữ liệu. Hãy đăng nhập và mở trang đã xuất bản.");
  assets=await window.claude.use("assets");downloads=await window.claude.use("downloads");
@@ -483,7 +488,8 @@ $("#q").oninput=()=>{shown=50;draw()};$("#more").onclick=()=>{shown+=50;draw()};
  $("#js").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)restoreFile(f)};
  $("#add").onclick=async()=>{if(mod!=="loi")await go("loi");mark($("#add"));form()};$("#new").onclick=()=>form();$("#m-sc").onclick=()=>go("sc");["kho","nd"].forEach(m=>$("#new-"+m).onclick=async()=>{await go(m);form()});
  ROLES.forEach((x,i)=>$("#f-ok").append(el("option",{value:i,textContent:x+" đã confirm"})));
- FILTERS.forEach(id=>document.getElementById(id).onchange=()=>{shown=50;draw()});
+ FILTERS.forEach(id=>document.getElementById(id).onchange=()=>{shown=50;draw();snap($(".card"))});
+ $("#nav").addEventListener("click",e=>{const b=e.target.closest("#home,#m-kho,#m-nd,#m-sc");if(b)setTimeout(()=>snap($(".card")),60)});
  document.querySelectorAll("#f-clear,.f-clear").forEach(b=>b.onclick=()=>{FILTERS.forEach(reset);shown=50;draw()});$("#cfg").onclick=config;$("#re").onclick=()=>load(true);
  load();
 })();

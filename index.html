@@ -53,6 +53,7 @@ summary.h::before{content:"▸";display:inline-block;width:18px}.sec[open]>summa
 .sec>div:empty,.sec:has(>div:empty){display:none}
 .sec .f.fix{background:var(--accent);color:#fff;border-radius:10px;font-size:15px}.sec .f.fix>.m{color:#fff}.sec .f.fix textarea{background:#fff;color:#12284c}
 /* dòng nhắc dưới ô nhập: không xếp chồng vào cột nhãn */
+.panel .pickf{white-space:nowrap}
 .sec .f>div.m{float:none;width:auto;margin:4px 0 0;padding:0;text-align:left;text-transform:none;font-weight:400}
 .sec .f.got{background:#e8eefa;box-shadow:inset 0 0 0 2px var(--accent)}.sec .f.got>.m::before{content:"✓ "}
 .row{display:flex;gap:8px;align-items:center}.row b,.row .tag{flex:none;margin:0}.row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row button,.row .btn{flex:none}
@@ -743,7 +744,10 @@ function parseChat(raw){
   return a.join("\n").replace(/\n{3,}/g,"\n\n")};
  const people=heads.filter(h=>!h.bot),first=people[0];
  const desc=first?body(first.from,heads[heads.indexOf(first)+1]?.at??lines.length):lines.filter(x=>!END.test(x)&&!chatLinks(x).length&&x!==",").join("\n").replace(/\n{3,}/g,"\n\n").trim();
- return{desc,handler:first?.name||"",confirm:people.slice(1).find(h=>norm(h.name)!==norm(first.name))?.name||"",
+ // mọi phản hồi của người khác người gửi (kể cả tin gửi liền nhau không lặp lại tên)
+ const reply=(from,to)=>lines.slice(from,to).filter(x=>!END.test(x)&&!time.test(x)&&!chatLinks(x).length&&!/^(,|\d{1,2}|đã chỉnh sửa|edited|[\p{Extended_Pictographic}\u200d\ufe0f ]+)$/iu.test(x)).join("\n").replace(/\n{2,}/g,"\n").trim();
+ const comments=first?heads.map((h,i)=>{if(h===first||h.bot||norm(h.name)===norm(first.name))return "";const t=reply(h.from,heads[i+1]?.at??lines.length);return t?h.name+": "+t:""}).filter(Boolean):[];
+ return{desc,comments,handler:first?.name||"",confirm:people.slice(1).find(h=>norm(h.name)!==norm(first.name))?.name||"",
   jira:jiraCodes(raw).join(", "),chat:chatLinks(raw),missing:/\d+ (tin nhắn )?(trả lời|replies)/i.test(raw)&&people.length<2};
 }
 // mở sẵn form thêm ca lỗi với nội dung lấy từ Google Chat
@@ -761,6 +765,9 @@ function fromChat(){
  set(fields.find(f=>/jira/i.test(f.l)),got.jira);
  const key=$('#panel [data-k="key"] input');
  if(key)for(const u of got.chat){key.value=u;key.dispatchEvent(new Event("change"))}
+ const cf=fields.find(f=>f.t==="cmt"&&/comment/i.test(f.l)&&!f.hide),box=cf&&$('#panel [data-k="'+cf.k+'"]');
+ const add=box?.querySelector('textarea[placeholder^="Gõ comment"]');
+ if(add)for(const c of got.comments){add.value=c;add.dispatchEvent(new Event("change"))}
  fitAll($("#panel"));
  if(got.missing)toast("Chưa lấy được phản hồi: hãy mở chuỗi trả lời bên phải rồi thêm lại.");
  const links=got.chat,same=rows.find(r=>links.some(u=>[].concat(r.d.key||[]).includes(u)||String(r.d.desc||"").includes(u)));

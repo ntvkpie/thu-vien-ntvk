@@ -142,7 +142,13 @@ addEventListener("DOMContentLoaded",async()=>{
  location.replace("login.html");
 });
 })();</script>
-</head><body><div class="app"><aside class="side"><div class="brand"><div class="badge">HĐ</div><div class="brand-text"><small>Thư Viện</small><b>Tra Cứu HDDT</b></div></div><div class="caption">Chọn mục</div><nav id="nav"><button type="button" class="nav-item" id="home" data-ic="loi" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg></span><span class="t">Trang chủ</span></button><button type="button" class="nav-item" id="add" data-ic="add" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></span><span class="t">Thêm ca lỗi</span></button><button type="button" class="nav-item" id="m-kho" data-ic="kho" data-desc="Tài liệu golive, email và file liên quan"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg></span><span class="t">Kho tài liệu</span></button><button type="button" class="nav-item" id="m-nd" data-ic="nd" data-desc="Nghị định, hiệu lực và sửa đổi"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M7 3h10l3 3v15H7zM17 3v4h3M10 10h7M10 14h7M4 7v14"/></svg></span><span class="t">Nghị định ban hành</span></button><button type="button" class="nav-item" id="m-sc" data-ic="sc" data-desc="Sự cố ảnh hưởng nhiều khách hàng"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg></span><span class="t">Sự cố lỗi chung</span></button><button type="button" class="nav-item" id="cfg" data-ic="cfg" data-desc="Quản lý trường và nhãn"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span><span class="t">Trường &amp; nhãn</span></button><button type="button" class="nav-item" id="exp" data-ic="exp" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></span><span class="t">Xuất file</span></button><button type="button" class="nav-item" id="res" data-ic="res" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg></span><span class="t">Nhập lại file đã xuất</span></button></nav><input type="file" id="js" accept=".json" hidden><div class="side-foot"><div class="userbox"><span class="who dich-khong" id="me"></span><button type="button" class="btn-out" id="logout">Đăng xuất</button></div><div class="themes-label">Màu giao diện</div><div class="themes" id="dots"></div></div></aside>
+<style>
+.sec .f[data-k="code"]{background:#fff3c4;box-shadow:inset 0 0 0 2px #e0a100}
+.sec .f[data-k="code"]>.m{font-size:13px}
+.sec .f[data-k="code"] textarea,.sec .f[data-k="code"]{font-weight:800;font-size:17px;text-transform:uppercase}
+.rrow{border-bottom:1px solid var(--border)}.rhead{display:flex;gap:8px;align-items:center;padding:8px 10px}
+.rhead select{width:240px!important;font-weight:700}.radd{margin:8px 10px}
+</style></head><body><div class="app"><aside class="side"><div class="brand"><div class="badge">HĐ</div><div class="brand-text"><small>Thư Viện</small><b>Tra Cứu HDDT</b></div></div><div class="caption">Chọn mục</div><nav id="nav"><button type="button" class="nav-item" id="home" data-ic="loi" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg></span><span class="t">Trang chủ</span></button><button type="button" class="nav-item" id="add" data-ic="add" data-desc="Ca lỗi, nguyên nhân và cách khắc phục"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></span><span class="t">Thêm ca lỗi</span></button><button type="button" class="nav-item" id="m-kho" data-ic="kho" data-desc="Tài liệu golive, email và file liên quan"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg></span><span class="t">Kho tài liệu</span></button><button type="button" class="nav-item" id="m-nd" data-ic="nd" data-desc="Nghị định, hiệu lực và sửa đổi"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M7 3h10l3 3v15H7zM17 3v4h3M10 10h7M10 14h7M4 7v14"/></svg></span><span class="t">Nghị định ban hành</span></button><button type="button" class="nav-item" id="m-sc" data-ic="sc" data-desc="Sự cố ảnh hưởng nhiều khách hàng"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg></span><span class="t">Sự cố lỗi chung</span></button><button type="button" class="nav-item" id="cfg" data-ic="cfg" data-desc="Quản lý trường và nhãn"><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span><span class="t">Trường &amp; nhãn</span></button><button type="button" class="nav-item" id="exp" data-ic="exp" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></span><span class="t">Xuất file</span></button><button type="button" class="nav-item" id="res" data-ic="res" data-desc=""><span class="ico"><svg viewBox="0 0 24 24" class="ai" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg></span><span class="t">Nhập lại file đã xuất</span></button></nav><input type="file" id="js" accept=".json" hidden><div class="side-foot"><div class="userbox"><span class="who dich-khong" id="me"></span><button type="button" class="btn-out" id="logout">Đăng xuất</button></div><div class="themes-label">Màu giao diện</div><div class="themes" id="dots"></div></div></aside>
 <div class="main"><header class="top" id="head" data-i="1"><span class="hico" id="head-ic"></span><h1 id="page-title">Trang chủ</h1><p id="page-desc">Ca lỗi, nguyên nhân và cách khắc phục</p></header>
 <div class="content"><div class="card"><div class="panel">
 <div class="searchrow"><input id="q" type="search"><button type="button" class="btn" id="re">⟳ Tải lại dữ liệu</button></div>
@@ -191,6 +197,37 @@ const isOk=f=>/^(ok|pic|who)\d$/.test(f.k),place=(g,f,node)=>{node.classList.add
  if(isOk(f)){const i=f.k.slice(-1);g[i]||=g.c.appendChild(el("div",{className:"who"}));return g[i].append(node)}
  if(f.k==="fix"||f.k==="key"||(mod==="sc"&&f.k==="chat")){node.classList.add("full");return g.top.append(node)}(["tk","shop","opp","phone","code","date","desc","img",...(mod==="sc"?["name","fixdate","nganh","kat","src","doc"]:[])].includes(f.k)?g.a:g.b).append(node)},
 split=()=>{const g={},sec=t=>{const body=el("div",{className:"body"});return[el("details",{className:"sec",open:true},el("summary",{className:"h",textContent:t}),body),body]},[sa,a]=sec(mod==="loi"?"Khách hàng & vấn đề":mod==="sc"?"Sự cố & ảnh hưởng":"Thông tin "+MODS[mod].noun),[sb,b]=sec("Nguyên nhân & xử lý"),[sc,c]=sec("Xác nhận");c.className="";const top=el("div",{className:"sec pin"});return Object.assign(g,{a,b,c,top,wrap:el("div",{className:"wrap"},top,sa,sb,sc)})};
+// "Khách hàng & vấn đề": cột trái Mã lỗi..., cột phải GH, SĐT, Jira, Ngành thẳng hàng
+const pairUp=g=>{if(mod!=="loi")return;const all=[...g.a.children,...g.b.children],by=k=>all.find(n=>n.dataset.k===k);
+ const jk=fields.find(f=>/jira/i.test(f.l)&&!f.hide)?.k,right=["shop","phone",jk,"nganh"].map(by).filter(Boolean);
+ const full=[...g.a.children].filter(n=>["long","image","file"].includes(fields.find(f=>f.k===n.dataset.k)?.t));
+ const left=[by("code"),...[...g.a.children].filter(n=>n.dataset.k!=="code"&&!right.includes(n)&&!full.includes(n))].filter(Boolean);
+ const out=[];for(let i=0;i<Math.max(left.length,right.length);i++)for(const n of [left[i],right[i]]){n?.classList.remove("full");out.push(n||el("div"))}
+ g.a.replaceChildren(...out,...full)};
+// "Xác nhận": mỗi bộ phận một dòng, chọn từ danh sách
+const roleName=i=>ROLES[i]==="Dev"?"DEV":ROLES[i];
+function roleRows(g,data,editable){
+ const ids=Object.keys(g).filter(k=>/^\d$/.test(k)).map(Number).sort();if(!ids.length)return;
+ const has=i=>!!(data["ok"+i]||data["pic"+i]?.length||data["who"+i]);
+ let open=ids.filter(has);if(!open.length)open=[null];
+ const part=(i,k)=>g[i].querySelector('[data-k="'+k+i+'"]');
+ const sync=i=>{const c=part(i,"ok")?.querySelector("input"),w=part(i,"who")?.querySelector("textarea,input");
+  if(c)c.checked=!!data["ok"+i];if(w)w.value=data["who"+i]||"";part(i,"pic")?._show?.()};
+ const clear=i=>{data["ok"+i]=false;data["pic"+i]=[];data["who"+i]="";sync(i)};
+ const pick=(at,i)=>{const old=open[at];open[at]=i;
+  if(editable){if(old!==null){data["pic"+i]=data["pic"+old]||[];data["who"+i]=data["who"+old]||"";clear(old)}data["ok"+i]=true;sync(i)}
+  render()};
+ const render=()=>{g.c.replaceChildren(...open.map((i,at)=>{
+   const sel=el("select",{disabled:!editable&&i!==null},el("option",{value:"",textContent:"▾ Bộ phận xác nhận",disabled:i!==null}),
+     ...ids.filter(x=>x===i||!open.includes(x)).map(x=>el("option",{value:x,textContent:roleName(x)})));
+   sel.value=i===null?"":i;sel.onchange=()=>sel.value!==""&&pick(at,+sel.value);
+   const rm=editable&&i!==null?el("button",{type:"button",textContent:"✕ Bỏ dòng",onclick:()=>{clear(i);open.splice(at,1);if(!open.length)open=[null];render()}}):null;
+   return el("div",{className:"rrow"},el("div",{className:"rhead"},sel,rm),...(i===null?[]:[g[i]]))}),
+  ...(!open.includes(null)&&open.length<ids.length?[el("button",{type:"button",className:"radd",textContent:"＋ Thêm bộ phận xác nhận",onclick:()=>{open.push(null);render()}})]:[]));
+  fitAll(g.c)};
+ render();
+ g.c.openRole=i=>{if(!ids.includes(i))return;if(!open.includes(i)){open=open.filter(x=>x!==null);open.push(i)}data["ok"+i]=true;sync(i);render()};
+ g.c.classList.add("roles")}
 let db,assets,downloads,rows=[],shown=50,mod="loi",seq=0;
 const MODS={loi:{p:"c",meta:"meta/fields",noun:"ca lỗi",title:"code",desc:"desc"},
  kho:{p:"kho",meta:"meta/fields_kho",noun:"tài liệu",title:"name",desc:"mail",def:[F("name","Tên tài liệu","text"),F("golive","Ngày golive","date"),F("mail","Email golive","long"),F("tk","TK liên quan","keys"),F("doc","Tài liệu liên quan","file"),F("img","Hình ảnh","image"),F("link","Link","keys"),F("chat","Link Google Chat","keys")]},
@@ -318,7 +355,7 @@ function field(f,data,st){
       else if(!window.SERVER&&/\.csv$/i.test(name))blob=new Blob([file],{type:"text/csv"});
       const a=await assets.upload(blob);(data[f.k]||=[]).push({id:a.id,name});show()}catch(e){say("Không tải lên được: "+(e.message||e.code)+". Bản online không nhận một số định dạng như Word; hãy dán link hoặc dùng bản máy chủ.")}}st.busy--};
    inp.onchange=async()=>{await upload([...inp.files]);inp.value=""};
-   inp.hidden=true;show();lab.append(el("button",{type:"button",className:"pickf",textContent:EN?"📎 Choose files":"📎 Chọn tệp",disabled:!assets,onclick:e=>{e.preventDefault();e.stopPropagation();inp.click()}}),inp);lab._show=show;
+   inp.hidden=true;lab._up=upload;show();lab.append(el("button",{type:"button",className:"pickf",textContent:EN?"📎 Choose files":"📎 Chọn tệp",disabled:!assets,onclick:e=>{e.preventDefault();e.stopPropagation();inp.click()}}),inp);lab._show=show;
    if(f.t==="image"){const pz=el("input",{placeholder:"Bấm vào đây rồi Ctrl+V để dán ảnh, hoặc dán link ảnh rồi Enter"});
     const addLink=u=>{if(!/^https?:\/\//i.test(u))return say("Link phải bắt đầu bằng http:// hoặc https://");(data[f.k]||=[]).push({url:u,name:u.slice(0,60)});pz.value="";show()};
     pz.onpaste=e=>{const imgs=[...e.clipboardData.files].filter(x=>x.type.startsWith("image/"));if(imgs.length){e.preventDefault();upload(imgs)}};
@@ -434,8 +471,8 @@ function card(r){
  const arr=el("span",{className:"arr",textContent:"▶"});
  const d=el("details",{},el("summary",{className:mod==="loi"?"row loi":mod==="sc"?"row sc":"row"},arr,...(mod==="loi"?columns(r):mod==="sc"?scColumns(r):[el("b",{textContent:"#"+r.n+" "+(r.d[M.title]||"")}),el("span",{className:"t",textContent:r.d[M.desc]||""})]),act));
  d.ontoggle=()=>{if(!d.open)return;snap(d);if(d.dataset.x)return;d.dataset.x=1;const g=split();d.append(g.wrap);
-  for(const f of fields){if(!f.hide)place(g,f,viewBox(r,f,d))}
-  tidy(g);hl(g.wrap);
+  for(const f of fields){if(!f.hide){const v=viewBox(r,f,d);v.dataset.k=f.k;place(g,f,v)}}
+  tidy(g);pairUp(g);roleRows(g,r.d,false);hl(g.wrap);
  };
  d.dataset.id=r.id;
  if(mod==="nd"&&r.d.amend?.length)d.querySelector("summary").append(el("div",{className:"hits snip"},"Bổ sung/sửa đổi từ: ",...r.d.amend.flatMap(a=>[refLink(a),"  "])));
@@ -500,7 +537,7 @@ function form(r){
   if(f.hide)continue;
   place(g,f,labs[f.k]=field(f,data,st));
  }
- tidy(g);
+ tidy(g);pairUp(g);
  const desc=mod==="loi"&&labs.desc?.querySelector("textarea"),auto={};
  if(desc){const note=el("div",{className:"m dich-khong"});desc.after(note);
   desc.addEventListener("input",()=>{const got=readDesc(desc.value),done=[];
@@ -541,7 +578,7 @@ function form(r){
  const rm=r?el("button",{textContent:"Xóa",onclick:async()=>{if(rm.textContent==="Xóa"){rm.textContent="Bấm lần nữa để xóa";return}
   try{await db.doc(r.p+r.b+"/"+r.id).delete();delete cache[mod];rows=rows.filter(x=>x!==r);$("#panel").replaceChildren();draw();toast("Đã xóa")}catch(e){say("Không xóa được: "+e.code)}}}):null;
  box.append(el("div",{className:"lbar"},ok,rm,el("button",{textContent:"✕ Đóng",onclick:()=>goHome(mod!=="loi"?(($("#panel").replaceChildren(),draw()),true):undefined)})),g.wrap);
- $("#panel").replaceChildren(box);fitAll(box);snap(box);
+ $("#panel").replaceChildren(box);roleRows(g,data,true);fitAll(box);snap(box);
 }
 const MOD_NAME={loi:EN?"Error cases (Home)":"Ca lỗi (Trang chủ)",kho:EN?"Documents":"Kho tài liệu",nd:EN?"Decrees":"Nghị định ban hành",sc:EN?"Common incidents":"Sự cố lỗi chung"};
 function config(note){
@@ -745,17 +782,33 @@ function parseChat(raw){
   let j=i+1,bot=false;while(j<i+5&&/^(,||ứng dụng|app)$/i.test(lines[j]||"")&&j<lines.length){bot||=/^(ứng dụng|app)$/i.test(lines[j]);j++}
   if(time.test(lines[j]||"")){heads.push({name:lines[i],at:i,from:j+1,bot});i=j}
  }
+ // ảnh được extension đánh dấu [[ANH n]]: của người gửi là ảnh lỗi, của người khác là ảnh confirm
+ const MARK=/^\[\[ANH (\d+)\]\]$/,imgDesc=[],imgReply=[];
+ {const own=heads.find(h=>!h.bot);lines.forEach((x,i)=>{const m=x.match(MARK);if(!m)return;const h=heads.filter(h=>h.from<=i).at(-1);
+   if(!h||!own||norm(h.name)===norm(own.name))imgDesc.push(+m[1]);else if(!h.bot)imgReply.push(+m[1])})}
  const EDGE=/^(,|\d{1,2}|đã chỉnh sửa|edited|[\p{Extended_Pictographic}\u200d\ufe0f ]+|)$/iu;
- const body=(from,to)=>{const a=[];for(let i=from;i<to&&!END.test(lines[i]);i++)a.push(lines[i]);
+ const body=(from,to)=>{const a=[];for(let i=from;i<to&&!END.test(lines[i]);i++)if(!MARK.test(lines[i]))a.push(lines[i]);
   while(a.length&&EDGE.test(a.at(-1)))a.pop();while(a.length&&/^(,|đã chỉnh sửa|edited|)$/i.test(a[0]))a.shift();
   return a.join("\n").replace(/\n{3,}/g,"\n\n")};
  const people=heads.filter(h=>!h.bot),first=people[0];
- const desc=first?body(first.from,heads[heads.indexOf(first)+1]?.at??lines.length):lines.filter(x=>!END.test(x)&&!chatLinks(x).length&&x!==",").join("\n").replace(/\n{3,}/g,"\n\n").trim();
+ const desc=first?body(first.from,heads[heads.indexOf(first)+1]?.at??lines.length):lines.filter(x=>!END.test(x)&&!MARK.test(x)&&!chatLinks(x).length&&x!==",").join("\n").replace(/\n{3,}/g,"\n\n").trim();
  // mọi phản hồi của người khác người gửi (kể cả tin gửi liền nhau không lặp lại tên)
- const reply=(from,to)=>lines.slice(from,to).filter(x=>!END.test(x)&&!time.test(x)&&!chatLinks(x).length&&!/^(,|\d{1,2}|đã chỉnh sửa|edited|[\p{Extended_Pictographic}\u200d\ufe0f ]+)$/iu.test(x)).join("\n").replace(/\n{2,}/g,"\n").trim();
+ const reply=(from,to)=>lines.slice(from,to).filter(x=>!END.test(x)&&!MARK.test(x)&&!time.test(x)&&!chatLinks(x).length&&!/^(,|\d{1,2}|đã chỉnh sửa|edited|[\p{Extended_Pictographic}\u200d\ufe0f ]+)$/iu.test(x)).join("\n").replace(/\n{2,}/g,"\n").trim();
  const comments=first?heads.map((h,i)=>{if(h===first||h.bot||norm(h.name)===norm(first.name))return "";const t=reply(h.from,heads[i+1]?.at??lines.length);return t?h.name+": "+t:""}).filter(Boolean):[];
- return{desc,comments,handler:first?.name||"",confirm:people.slice(1).find(h=>norm(h.name)!==norm(first.name))?.name||"",
+ return{imgDesc,imgReply,desc,comments,handler:first?.name||"",confirm:people.slice(1).find(h=>norm(h.name)!==norm(first.name))?.name||"",
   jira:jiraCodes(raw).join(", "),chat:chatLinks(raw),missing:/\d+ (tin nhắn )?(trả lời|replies)/i.test(raw)&&people.length<2};
+}
+// xin ảnh từ extension rồi tải vào ô Hình ảnh lỗi / Ảnh PTSP confirm
+function takeImages(got){
+ if(!got.imgDesc.length&&!got.imgReply.length)return;
+ const panel=$("#panel > *"),labs={img:$('#panel [data-k="img"]'),pic0:$('#panel [data-k="pic0"]')};
+ const done=e=>{if(e.source!==window||e.data?.tv!=="anh")return;removeEventListener("message",done);if(!panel?.isConnected)return;
+  let miss=0;const file=n=>{const d=e.data.imgs[n];if(!d){miss++;return null}
+   const [head,b64]=d.split(","),type=head.slice(5).split(";")[0],bin=atob(b64);
+   return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"chat-"+(n+1)+"."+(type.split("/")[1]||"png"),{type})};
+  for(const [k,list] of [["img",got.imgDesc],["pic0",got.imgReply]]){const files=list.map(file).filter(Boolean);if(files.length)labs[k]?._up?.(files)}
+  if(miss)toast("Có "+miss+" ảnh không lấy được, bạn dán tay bằng Ctrl+V.")};
+ addEventListener("message",done);postMessage({tv:"xin_anh"},location.origin);
 }
 // mở sẵn form thêm ca lỗi với nội dung lấy từ Google Chat
 function fromChat(){
@@ -768,7 +821,10 @@ function fromChat(){
  desc.value=got.desc;desc.dispatchEvent(new Event("input",{bubbles:true}));
  const set=(f,v)=>{const inp=f&&$('#panel [data-k="'+f.k+'"]')?.querySelector("textarea,input:not([type=file])");if(!inp||!v)return;inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}))};
  set(fields.find(f=>/người xử/i.test(f.l)),got.handler);
+ // có người confirm thì mở dòng PTSP và tự tích
+ if(got.confirm||got.imgReply.length)$("#panel .roles")?.openRole(0);
  set(fields.find(f=>f.k==="who0"),got.confirm);
+ takeImages(got);
  set(fields.find(f=>/jira/i.test(f.l)),got.jira);
  const key=$('#panel [data-k="key"] input');
  if(key)for(const u of got.chat){key.value=u;key.dispatchEvent(new Event("change"))}

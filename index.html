@@ -113,6 +113,9 @@ summary.row.loi,.colhead{display:grid;grid-template-columns:28px 40px minmax(140
 @media(max-width:1500px){summary.row.loi{display:flex;flex-wrap:wrap}.colhead{display:none}summary.row.loi .col{max-width:220px}.act{margin-left:auto}}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.topbar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.orbit,.orbit s,.sign i,nav>button,nav>button.on span{animation:none}}
+details.sec{padding:0;margin:0}summary.h{list-style:none;cursor:pointer;padding:6px 12px;font-size:14px;font-weight:700;background:#eef1f6;border-bottom:1px solid var(--line)}summary.h::before{content:"▸";display:inline-block;width:18px;transition:transform .2s}.sec[open]>summary.h::before{transform:rotate(90deg)}
+.sec .f.fix{min-height:0;font-size:15px}.sec .f.fix>.m{font-size:12px;white-space:nowrap}.sec .f.fix textarea{min-height:34px;font-size:15px;margin:0}
+#tools>button{font:700 15px/1.4 Ubuntu,sans-serif;padding:10px 18px;border-radius:14px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>window.SERVER=1;(()=>{
@@ -142,28 +145,9 @@ addEventListener("DOMContentLoaded",async()=>{
   const mail=(await sb.auth.getSession()).data.session?.user?.email||window.who||"";
   const u=document.createElement("div");u.className="user";const n=document.createElement("b");n.textContent="👤 "+mail.split("@")[0];const out=document.createElement("button");out.textContent="⏻ Đăng xuất";out.onclick=async()=>{await sb.auth.signOut();location.reload()};u.append(n,out);document.querySelector("nav").append(u)};
  if((await sb.auth.getSession()).data.session)return start();
- const h=new Date().getHours(),hello=h<11?"Chào buổi sáng!":h<14?"Chào buổi trưa!":h<18?"Chào buổi chiều!":"Chào buổi tối!";
- const box=document.createElement("div");box.id="login";
- box.innerHTML=`<div class="hero"><div class="tiles"><i>📄</i><i>🔎</i><i>📚</i><i>📜</i><i>🧾</i></div><h1 id="slogan">Lỗi này từng gặp ở đâu rồi?</h1><p>Gõ một từ khóa, thấy ngay ca lỗi, tài liệu và nghị định liên quan.</p>
-  <ul><li><b>Tra cứu ca lỗi</b>Nguyên nhân, cách khắc phục, ticket và xác nhận.</li><li><b>Tìm tài liệu</b>Golive, file, hình ảnh, link chat để đối chứng.</li><li><b>Tra nghị định</b>Hiệu lực, văn bản sửa đổi, ca liên quan.</li></ul></div>
-  <form><div class="logo"><div class="orbit"><s>✦</s><s>✦</s><s>✦</s><s>✦</s></div></div><small>THƯ VIỆN TRA CỨU</small><h2>HDDT</h2><div class="by">by NT ♥ VK</div><h3>${hello} 👋</h3>
-  <label>Tài khoản<input name="u" autocomplete="username" required></label><label>Mật khẩu<span class="pw"><input name="p" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Hiện mật khẩu">👁</button></span></label>
-  <button>➜ ĐĂNG NHẬP</button><div class="err"></div><div class="dots"></div></form>`;
- document.body.append(box);const f=box.querySelector("form");
- box.querySelector(".dots").append(...[...document.querySelectorAll("#dots button")].map(d=>{const c=d.cloneNode();c.type="button";c.onclick=()=>d.click();return c}));
- box.querySelector("#eye").onclick=()=>f.p.type=f.p.type==="password"?"text":"password";
- const lines=["Lỗi này từng gặp ở đâu rồi?","Lục chat cả buổi mới ra cách xử lí?","Nghị định nào còn hiệu lực?"];let k=0;setInterval(()=>{const t=box.querySelector("#slogan");if(t)t.textContent=lines[++k%3]},4000);
- f.onsubmit=async e=>{e.preventDefault();const u=f.u.value.trim(),email=u.includes("@")?u:u+"@ntvk.local",r=await sb.auth.signInWithPassword({email,password:f.p.value});
-  if(r.error)f.querySelector(".err").textContent="Không đăng nhập được: "+r.error.message;else{window.who=email;start()}};
+ location.replace("login.html");
 });
 })();</script>
-<style>#login{position:fixed;inset:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:24px;padding:24px;overflow:auto;background:#14325c url(nen.jpg) center/cover;color:#fff}
-#login .hero{max-width:640px;text-shadow:0 2px 10px #0b1b36}#login .hero h1{all:unset;display:block;font-size:40px;font-weight:700;margin:18px 0 6px}#login ul{list-style:none;padding:0}#login li{border-left:3px solid #5ef0d0;padding:2px 14px;margin:12px 0;background:#10233f55;border-radius:0 10px 10px 0}#login li b{display:block}
-.tiles{display:flex;gap:14px}.tiles i{font-style:normal;font-size:34px;width:74px;height:74px;display:grid;place-items:center;border-radius:16px;background:#ffffff30;border:1px solid #fff9;backdrop-filter:blur(8px);animation:bob 3s ease-in-out infinite}.tiles i:nth-child(2n){animation-delay:.7s}.tiles i:nth-child(3n){animation-delay:1.4s}
-#login form{width:min(420px,100%);padding:28px 36px;border-radius:26px;background:#10233f99;backdrop-filter:blur(18px);border:1px solid #ffffff80;display:grid;gap:8px;text-align:center}#login form .logo{justify-self:center}#login small{letter-spacing:3px;font-weight:700}#login h2{margin:0;font-size:30px}#login h3{margin:8px 0}.by{justify-self:center;font-size:12px;border:1px solid #fff8;border-radius:20px;padding:0 12px}
-#login label{text-align:left;margin:4px 0}#login input{width:100%;padding:13px 18px;border-radius:28px;color:#10233f;background:#eef4ff}#login form>button{padding:13px;border-radius:28px;background:#ffffff33;color:#fff;border-color:#fff;font-weight:700;letter-spacing:1px}
-.pw{display:block;position:relative}#eye{position:absolute;right:8px;top:7px;border:0;background:none}.dots{display:flex;justify-content:center;gap:9px;margin-top:6px}.dots button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;padding:0}.err:empty{display:none}
-@media(max-width:900px){#login .hero{display:none}}@media(prefers-reduced-motion:reduce){.tiles i{animation:none}}</style>
 </head><body><div class="shell"><nav id="top"><div class="brand"><div class="logo" aria-hidden="true"><div class="orbit"><s>✦</s><s>✦</s><s>✦</s><s>✦</s></div></div><div><small>Thư Viện Tra Cứu</small><b>HDDT</b></div></div><div class="sign"><span>NT</span><i>♥</i><span>VK</span></div><div class="cap">Chọn mục</div><button id="home"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg></span>Trang chủ</button><button id="m-kho"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/></svg></span>Kho tài liệu</button><button id="m-nd"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l3 3v15H7zM17 3v4h3M10 10h7M10 14h7M4 7v14"/><circle cx="14" cy="18" r="1.5"/></svg></span>Nghị định ban hành</button><button id="add"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg></span><b>Thêm ca lỗi</b></button><button id="cfg"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span>Trường &amp; nhãn</button><button id="exp"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></span>Xuất file</button><button id="res"><span><svg viewBox="0 0 24 24" class="ai" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg></span>Nhập lại file đã xuất</button><input type="file" id="js" accept=".json" hidden><div class="mau"><span>Màu giao diện</span><div id="dots"></div></div></nav>
 <main>
 <div class="topbar"><h1>Thư Viện Tra Cứu HDDT</h1><input id="q" type="search" placeholder="Tìm mã lỗi, mô tả, nguyên nhân, key search… (gõ không dấu cũng được)"><button id="re">⟳ Tải lại dữ liệu</button></div>
@@ -207,7 +191,7 @@ const thumb=a=>el("img",{src:"/_blob/"+a.id,alt:a.name,title:"Bấm để phóng
 const isOk=f=>/^(ok|pic|who)\d$/.test(f.k),place=(g,f,node)=>{node.classList.add("f");if(mod!=="loi"){if(["long","image","file","keys","cmt","ref"].includes(f.t))node.classList.add("full");return g.a.append(node)}if(f.t==="cmt")node.classList.add("full");if(f.k==="fix")node.classList.add("fix");if(["long","image","file"].includes(f.t))node.classList.add("full");
  if(isOk(f)){const i=f.k.slice(-1);g[i]||=g.c.appendChild(el("div",{className:"who"}));return g[i].append(node)}
  if(f.k==="fix"||f.k==="key"){node.classList.add("full");return g.top.append(node)}(["tk","shop","opp","phone","code","date","desc","img"].includes(f.k)?g.a:g.b).append(node)},
-split=()=>{const g={},sec=t=>{const body=el("div",{className:"body"});return[el("section",{className:"sec"},el("h3",{textContent:t}),body),body]},[sa,a]=sec(mod==="loi"?"Khách hàng & vấn đề":"Thông tin "+MODS[mod].noun),[sb,b]=sec("Nguyên nhân & xử lý"),[sc,c]=sec("Xác nhận");c.className="";const top=el("div",{className:"sec top"});return Object.assign(g,{a,b,c,top,wrap:el("div",{className:"wrap"},top,sa,sb,sc)})};
+split=()=>{const g={},sec=t=>{const body=el("div",{className:"body"});return[el("details",{className:"sec",open:true},el("summary",{className:"h",textContent:t}),body),body]},[sa,a]=sec(mod==="loi"?"Khách hàng & vấn đề":"Thông tin "+MODS[mod].noun),[sb,b]=sec("Nguyên nhân & xử lý"),[sc,c]=sec("Xác nhận");c.className="";const top=el("div",{className:"sec top"});return Object.assign(g,{a,b,c,top,wrap:el("div",{className:"wrap"},top,sa,sb,sc)})};
 let db,assets,downloads,rows=[],shown=50,mod="loi",seq=0;
 const MODS={loi:{p:"c",meta:"meta/fields",noun:"ca lỗi",title:"code",desc:"desc"},
  kho:{p:"kho",meta:"meta/fields_kho",noun:"tài liệu",title:"name",desc:"mail",def:[F("name","Tên tài liệu","text"),F("golive","Ngày golive","date"),F("mail","Email golive","long"),F("tk","TK liên quan","keys"),F("doc","Tài liệu liên quan","file"),F("img","Hình ảnh","image"),F("link","Link","keys"),F("chat","Link Google Chat","keys")]},
@@ -359,7 +343,7 @@ function field(f,data,st){
   }else if(f.t==="tag"){
    const sel=el("select",{},el("option",{value:"",textContent:"Chọn "+f.l.toLowerCase()}),...grp(f.k).map(t=>el("option",{value:t.id,textContent:t.name})));sel.value=data[f.k]||"";sel.onchange=()=>data[f.k]=sel.value;lab.append(sel);
   }else{
-   const area=f.t==="long"||f.t==="text",inp=el(area?"textarea":"input");if(area)inp.rows=f.t==="long"?2:1;else inp.type=f.t==="check"?"checkbox":f.t==="date"?"date":f.t==="link"?"url":"text";
+   const area=f.t==="long"||f.t==="text",inp=el(area?"textarea":"input");if(area)inp.rows=f.t==="long"&&f.k!=="fix"?2:1;else inp.type=f.t==="check"?"checkbox":f.t==="date"?"date":f.t==="link"?"url":"text";
    if(f.t==="check"){inp.checked=!!data[f.k];inp.onchange=()=>data[f.k]=inp.checked;lab.append(inp)}
    else{inp.value=data[f.k]||"";inp.oninput=()=>data[f.k]=inp.value.trim();lab.append(inp);if(f.t==="link")lab.append(opener(()=>inp.value.trim()))}
   }
@@ -423,10 +407,9 @@ const cell=(t,c="col")=>el("span",{className:c,textContent:t||"—",title:t||""}
 const isUrl=u=>/^https?:\/\//i.test(u||"");
 const shopLink=(url,name)=>el("a",{className:"ref",href:url,target:"_blank",rel:"noopener",textContent:name||url,title:url,onclick:e=>e.stopPropagation()});
 function columns(r){
- const u=[r.d.ticket,[].concat(r.d.tk||[])[0]].find(isUrl);
  return [el("b",{className:"col",textContent:"#"+r.n}),el("b",{className:"col",textContent:r.d.code||"—",title:r.d.code||""}),el("span",{className:"col"},badge(r.d.nganh)||"—"),
   isUrl(r.d.opp)?el("span",{className:"col"},shopLink(r.d.opp,r.d.shop)):cell(r.d.shop),cell(r.d.phone),
-  el("span",{className:"col"},u?opener(()=>u,"Xem TK"):"—"),cell(fv(r,/jira/i)),cell(fv(r,/người xử/i))];
+  cell(flat(r.d.ticket)),cell(fv(r,/jira/i)),cell(fv(r,/người xử/i))];
 }
 const colHead=()=>el("div",{className:"row loi colhead"},...["","STT","Mã lỗi","Ngành","Tên gian hàng","Số điện thoại","TK dẫn chứng","Jira","Người xử lí",""].map(t=>el("span",{textContent:t})));
 function card(r){

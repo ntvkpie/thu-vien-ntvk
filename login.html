@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Thư Viện Tra Cứu HDDT</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%2314325c'/%3E%3Ctext x='25' y='30' font-size='22' font-weight='bold' font-family='sans-serif' fill='white' text-anchor='middle'%3ENT%3C/text%3E%3Ctext x='39' y='52' font-size='22' font-weight='bold' font-family='sans-serif' fill='white' text-anchor='middle'%3EVK%3C/text%3E%3Ctext x='48' y='25' font-size='16' fill='%23ff6b8f' text-anchor='middle'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="hddt-app.css">
+  <link rel="stylesheet" href="hddt-login.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand login-brand">
+      <div class="hero"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="badge">HĐ</div><span class="sat s1"><svg viewBox="0 0 32 32"><path d="M6 4h20v24H6zM6 11h20M6 17h20M6 23h20M13 11v17M19 11v17"/></svg></span><span class="sat s2"><svg viewBox="0 0 32 32"><path d="M8 3h16v26H8zM11 7h10v5H11zM12 17h1M16 17h1M20 17h1M12 21h1M16 21h1M20 21h1M12 25h1M16 25h5"/></svg></span><span class="sat s3"><svg viewBox="0 0 32 32"><path d="M6 12h17v9a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7zM23 14h2a4 4 0 0 1 0 8h-2M11 3v5M17 3v5"/></svg></span></div>
+      <div class="brand-text"><small>Thư Viện</small><b>Tra Cứu HDDT</b><i>by NT_VK</i></div>
+    </div>
+    <p class="greet"><b id="greet">Xin chào!</b> <span class="wave">👋</span><br><span>Rất vui được gặp lại bạn. Đăng nhập để tra cứu nhé.</span></p>
+    <form id="f" novalidate autocomplete="on">
+      <label class="lbl" for="u">Tên đăng nhập</label>
+      <span class="o o-u"><input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></span>
+      <label class="lbl" for="p">Mật khẩu</label>
+      <span class="o o-p"><input id="p" name="password" type="password" autocomplete="current-password" required></span>
+      <div id="err" class="login-err" role="alert" hidden></div>
+      <button id="go" class="btn primary login-btn" type="submit">ĐĂNG NHẬP</button>
+    </form>
+    <p class="login-note">Chỉ tài khoản được cấp mới tra cứu được dữ liệu trong thư viện.</p>
+  </main>
+  <noscript><p style="padding:24px">Cần bật JavaScript để đăng nhập.</p></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>(()=>{const sb=supabase.createClient(CONFIG.url,CONFIG.key),real=window.fetch.bind(window);
+sb.auth.getSession().then(r=>{if(r.data.session)location.replace("index.html")});
+window.fetch=async(u,o)=>{if(u!=="/api/login")return real(u,o);const b=JSON.parse(o.body),n=b.username.trim(),r=await sb.auth.signInWithPassword({email:n.includes("@")?n:n+"@ntvk.local",password:b.password});
+ return new Response(JSON.stringify(r.error?{error:"Không đăng nhập được: "+r.error.message}:{ok:1}),{status:r.error?401:200})}})();</script>
+<script>try{localStorage.getItem("hddt_glass")??localStorage.setItem("hddt_glass","1");localStorage.getItem("mua")??localStorage.setItem("mua","off")}catch(e){}</script>
+<script src="hddt-login.js"></script>
+</body>
+</html>

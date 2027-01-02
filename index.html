@@ -281,7 +281,7 @@ function field(f,data,st){
       else if(!window.SERVER&&/\.csv$/i.test(name))blob=new Blob([file],{type:"text/csv"});
       const a=await assets.upload(blob);(data[f.k]||=[]).push({id:a.id,name});show()}catch(e){say("Không tải lên được: "+(e.message||e.code)+". Bản online không nhận một số định dạng như Word; hãy dán link hoặc dùng bản máy chủ.")}}st.busy--};
    inp.onchange=async()=>{await upload([...inp.files]);inp.value=""};
-   show();lab.append(inp);
+   show();lab.append(inp);lab._show=show;
    if(f.t==="image"){const pz=el("input",{placeholder:"Bấm vào đây rồi Ctrl+V để dán ảnh, hoặc dán link ảnh rồi Enter"});
     const addLink=u=>{if(!/^https?:\/\//i.test(u))return say("Link phải bắt đầu bằng http:// hoặc https://");(data[f.k]||=[]).push({url:u,name:u.slice(0,60)});pz.value="";show()};
     pz.onpaste=e=>{const imgs=[...e.clipboardData.files].filter(x=>x.type.startsWith("image/"));if(imgs.length){e.preventDefault();upload(imgs)}};
@@ -428,6 +428,22 @@ function readDesc(text){
  if(at>=0){const v=norms[at].replace(/^nganh hang\s*:?/,"");out.nganh=NGANH.find(x=>x[1].test(v))?.[0]||""}
  return out;
 }
+// Link ảnh trong mô tả: đuôi file ảnh, hoặc link của các dịch vụ up/chụp ảnh
+const ANH_DUOI=/\.(png|jpe?g|jfif|gif|webp|bmp|heic|heif|avif|svg|tiff?)$/i,VIDEO_DUOI=/\.(mp4|mov|webm|mkv|avi)$/i;
+const ANH_WEB=[
+ /^drive\.google\.com\/(file\/d\/|open\?id=|uc\?)/,/^(photos\.app\.goo\.gl|photos\.google\.com|lh\d\.googleusercontent\.com)\//,
+ /^(i\.)?ibb\.co(\.com)?\/./,/^(i\.)?postimg\.cc\/./,/^(cdn\.)?upanhlaylink\.com\/(i|image|view)\//,
+ /^(prnt\.sc|prntscr\.com|image\.prntscr\.com)\/./,/^(i\.)?gyazo\.com\/[0-9a-f]{16,}/,/^(i\.)?imgur\.com\/./,
+ /^(i\.)?snipboard\.io\/./,/^(i\.)?snag\.gy\/./,/^(take\.ms|monosnap\.(com|ai)\/(file|direct))\/?./,
+ /^(iili\.io|freeimage\.host\/i)\/./,/^([a-z0-9-]+\.)?imgbox\.com\/./,/^(paste\.pics|pasteboard\.co|pbrd\.co|gcdnb\.pbrd\.co)\/./,
+ /^(jmp\.sh|cln\.sh|awesomescreenshot\.com\/image)\/./,/^(cdn|media)\.discordapp\.(com|net)\/attachments\//];
+function imageLinks(text){
+ const all=String(text||"").match(/https?:\/\/[^\s<>"'()\[\]{}]+/gi)||[];
+ return [...new Set(all.map(u=>u.replace(/[.,;:!]+$/,"")).filter(u=>{let x;try{x=new URL(u)}catch(e){return false}
+  if(VIDEO_DUOI.test(x.pathname))return false;
+  const s=x.hostname.replace(/^www\./,"")+x.pathname+x.search;
+  return ANH_DUOI.test(x.pathname)||ANH_WEB.some(re=>re.test(s))}))];
+}
 function form(r){
  const data=structuredClone(r?r.d:{}),box=el("details",{open:true},el("summary",{textContent:EN?(r?"Edit #"+r.n+" · ":"Add ")+NOUN_EN[mod]:(r?"Sửa #"+r.n+" · ":"Thêm ")+MODS[mod].noun})),g=split(),st={busy:0,self:r?.id};
  const labs={};
@@ -449,6 +465,13 @@ function form(r){
    }
    note.textContent=done.length?(EN?"Auto-filled ":"Đã tự điền ")+done.join(" · "):"";
   })}
+ // dán mô tả thì link ảnh tự vào ô Hình ảnh; bỏ link khỏi mô tả thì ảnh tự điền cũng bỏ theo
+ const body=(mod==="loi"||mod==="sc")&&labs.desc?.querySelector("textarea");
+ if(body&&labs.img?._show){const seen=new Map(imageLinks(data.desc).map(u=>[u,null]));
+  body.addEventListener("input",()=>{const urls=imageLinks(body.value),list=data.img||=[];
+   for(const [u,a] of seen)if(!urls.includes(u)){const i=list.indexOf(a);if(i>=0)list.splice(i,1);seen.delete(u)}
+   for(const u of urls)if(!seen.has(u)){let a=null;if(!list.some(x=>x.url===u))list.push(a={url:u,name:u.slice(0,60)});seen.set(u,a)}
+   labs.img._show()})}
  const ok=el("button",{className:"p",textContent:EN?"Save "+NOUN_EN[mod]:"Lưu "+MODS[mod].noun,onclick:async()=>{if(st.busy)return say("Đợi tải file xong rồi lưu.");ok.disabled=true;
   try{await save(data,r);$("#panel").replaceChildren();draw();say("Đã lưu")}catch(e){ok.disabled=false;say("Không lưu được: "+e.code)}}});
  box.addEventListener("input",()=>box.querySelectorAll(".oppa").forEach(a=>a.textContent=a._t()));

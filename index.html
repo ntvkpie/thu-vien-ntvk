@@ -509,14 +509,6 @@ function form(r){
    for(const [u,a] of seen)if(!urls.includes(u)){const i=list.indexOf(a);if(i>=0)list.splice(i,1);seen.delete(u)}
    for(const u of urls)if(!seen.has(u)){let a=null;if(!list.some(x=>x.url===u))list.push(a={url:u,name:u.slice(0,60)});seen.set(u,a)}
    labs.img._show()})}
- // Mã Jira (PST-12345 hoặc link .../browse/PST-12345) trong nội dung dán vào thì tự điền Link Ticket
- if(mod==="loi")box.addEventListener("input",e=>{
-  if(e.target.tagName!=="TEXTAREA"&&!e.target.isContentEditable)return;
-  const inp=labs.tk?.querySelector("textarea,input");if(!inp||e.target===inp)return;
-  const m=String(e.target.value??e.target.textContent).match(/(?<![A-Za-z0-9])PST-\d+/i),cur=data.tk||"";
-  if(!m||(cur&&cur!==auto.tk))return;
-  const v="https://citigo.atlassian.net/browse/"+m[0].toUpperCase();if(v===cur)return;
-  inp.value=v;data.tk=auto.tk=v;inp.dispatchEvent(new Event("input",{bubbles:true}));say("Đã tự điền Link Ticket: "+m[0].toUpperCase())});
  const ok=el("button",{className:"p",textContent:EN?"Save "+NOUN_EN[mod]:"Lưu "+MODS[mod].noun,onclick:async()=>{if(st.busy)return say("Đợi tải file xong rồi lưu.");ok.disabled=true;
   try{await save(data,r);$("#panel").replaceChildren();draw();say("Đã lưu")}catch(e){ok.disabled=false;say("Không lưu được: "+e.code)}}});
  box.addEventListener("input",()=>box.querySelectorAll(".oppa").forEach(a=>a.textContent=a._t()));
